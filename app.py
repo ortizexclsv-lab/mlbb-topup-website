@@ -143,6 +143,28 @@ def update_status(order_id):
     return redirect(url_for("admin"))
 
 
+@app.route("/admin/dry-run-g2bulk/<int:order_id>", methods=["POST"])
+@admin_required
+def dry_run_g2bulk(order_id):
+    """Validate the supplier payload locally. This route NEVER calls G2Bulk."""
+    order = Order.query.get_or_404(order_id)
+    errors = []
+    if not order.code or len(order.code) > 20:
+        errors.append("invalid order code")
+    if not order.player_id or not order.player_id.strip():
+        errors.append("missing player ID")
+    if not order.server_id or not order.server_id.strip():
+        errors.append("missing server ID")
+    if not order.package or len(order.package) > 80:
+        errors.append("invalid catalogue name")
+    if errors:
+        flash("DRY RUN FAILED: " + ", ".join(errors) + ". No supplier request was sent.")
+    else:
+        payload = {"catalogue_name": order.package, "player_id": order.player_id, "server_id": order.server_id, "remark": "CODASHOP-" + order.code}
+        # Only report safe metadata; do not persist or transmit the payload.
+        flash("DRY RUN PASSED for " + order.code + ": payload fields validated (" + ", ".join(payload.keys()) + "). No G2Bulk API call, no wallet deduction, and no order status change.")
+    return redirect(url_for("admin"))
+
 @app.route("/admin/send-g2bulk/<int:order_id>", methods=["POST"])
 @admin_required
 def send_g2bulk(order_id):
