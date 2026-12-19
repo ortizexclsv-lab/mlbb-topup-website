@@ -1,1 +1,21 @@
-{% extends 'base.html' %}{% block body %}<h2>Place an order</h2><form method="post"><label>Player ID</label><input name="player_id" required><label>Server ID</label><input name="server_id" required><label>MLBB package</label><select name="package"><option>Weekly Diamond Pass</option><option>86 Diamonds</option><option>172 Diamonds</option><option>257 Diamonds</option><option>Other - confirm with seller</option></select><label>Amount / price (PHP)</label><input name="amount" placeholder="e.g. 99" required><h3>DITO SIM payment</h3>{% if dito %}<p class="muted">DITO SIM number for payment: {{dito}}</p>{% else %}<p class="muted">DITO SIM payment number will appear here once configured by the seller.</p>{% endif %}<p class="muted"><strong>REGULAR DITO LOAD ONLY — NO PROMO REGISTRATION.</strong> Send regular prepaid load credits to this DITO number using Share Load in the DITO App or MyDITO. DITO allows ₱5–₱1,000 per transfer, up to 5 transfers per day. The sender must keep at least ₱1 load balance. This payment is regular mobile load credit, not cash and cannot be withdrawn as money. Pay only after confirming the transfer details in your DITO app.</p><label>DITO Share Load transaction/reference number</label><input name="payment_ref" maxlength="100" placeholder="Enter your DITO transaction/reference number"><p class="muted">Your order stays Pending until the seller manually verifies the load payment. Never enter your DITO account password or OTP.</p><button>Submit order</button></form>{% endblock %}
+{% extends 'base.html' %}{% block body %}
+<h2>Place an order</h2>
+{% with messages = get_flashed_messages() %}{% for message in messages %}<p class="muted">{{message}}</p>{% endfor %}{% endwith %}
+{% if dito %}
+<form method="post">
+<input type="hidden" name="_csrf_token" value="{{csrf_token()}}">
+<label>Player ID</label><input name="player_id" inputmode="numeric" required maxlength="20">
+<label>Server ID</label><input name="server_id" inputmode="numeric" required maxlength="10">
+<label>MLBB package</label>
+<select name="package" required>{% for name, price in products.items() %}<option value="{{name}}">{{name}} — PHP {{price}}</option>{% endfor %}</select>
+<h3>DITO regular load payment</h3>
+<p class="muted">Send exactly the displayed price as REGULAR DITO LOAD to: <strong>{{dito}}</strong></p>
+<p class="muted"><strong>REGULAR LOAD ONLY — NO PROMO REGISTRATION.</strong> This payment is mobile load credit, not cash. Confirm the transfer in your DITO app and keep the transaction/reference number. Do not send your password or OTP.</p>
+<label>DITO Share Load transaction/reference number</label><input name="payment_ref" maxlength="100" required placeholder="Enter the reference from your successful transfer">
+<p class="muted">Your order remains Pending until the seller manually confirms receipt of the load. Diamonds are not delivered automatically yet; the seller must confirm supplier delivery before marking Completed.</p>
+<button>Submit order</button>
+</form>
+{% else %}
+<p class="muted">DITO payment is not ready yet. Please check back later.</p>
+{% endif %}
+{% endblock %}
