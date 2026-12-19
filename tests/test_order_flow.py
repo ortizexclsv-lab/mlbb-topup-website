@@ -37,9 +37,9 @@ class OrderFlowTests(unittest.TestCase):
 
     def test_server_controls_price_even_if_customer_tampers_amount(self):
         response = self.submit_order(amount="1")
-        self.assertIn(b"PHP 100", response.data)
+        self.assertIn(b"PHP 200", response.data)
         with self.app.app_context():
-            self.assertEqual(app_module.Order.query.one().amount, "100")
+            self.assertEqual(app_module.Order.query.one().amount, "200")
 
     def test_unknown_package_is_rejected(self):
         self.submit_order(package="Fake package")
@@ -59,7 +59,7 @@ class OrderFlowTests(unittest.TestCase):
             original = app_module.Order.query.one()
             duplicate = app_module.Order(
                 code="MLDUPLICATE", player_id="123456789", server_id="1234",
-                package="Weekly Diamond Pass", amount="100",
+                package="Weekly Diamond Pass", amount="200",
                 payment_ref=original.payment_ref, status="Pending"
             )
             app_module.db.session.add(duplicate)
