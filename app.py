@@ -21,7 +21,7 @@ db = SQLAlchemy(app)
 # Only list products whose current selling price has been explicitly configured.
 # Add more products only after the seller confirms supplier cost and selling price.
 PRODUCTS = {
-    "Weekly Diamond Pass": 100,
+    "Weekly Diamond Pass": 200,
 }
 
 class Order(db.Model):
