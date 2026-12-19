@@ -1,1 +1,17 @@
-{% extends 'base.html' %}{% block body %}<h2>Place an order</h2><form method="post"><label>Player ID</label><input name="player_id" required><label>Server ID</label><input name="server_id" required><label>MLBB package</label><select name="package"><option>Weekly Diamond Pass</option><option>86 Diamonds</option><option>172 Diamonds</option><option>257 Diamonds</option><option>Other - confirm with seller</option></select><label>200 / price (PHP)</label><input name="amount" placeholder="e.g. 99" required><h3>DITO SIM payment</h3>{% if dito %}<p class="muted">DITO SIM number for payment: {{dito}}</p>{% else %}<p class="muted">DITO SIM payment number will appear here once configured by the seller.</p>{% endif %}<p class="muted"><strong>REGULAR DITO LOAD ONLY — NO PROMO REGISTRATION.</strong> Send regular prepaid load credits to this DITO number using Share Load in the DITO App or MyDITO. DITO allows ₱5–₱1,000 per transfer, up to 5 transfers per day. The sender must keep at least ₱1 load balance. This payment is regular mobile load credit, not cash and cannot be withdrawn as money. Pay only after confirming the transfer details in your DITO app.</p><label>DITO Share Load transaction/reference number</label><input name="payment_ref" maxlength="100" placeholder="Enter your DITO transaction/reference number"><p class="muted">Your order stays Pending until the seller manually verifies the load payment. Never enter your DITO account password or OTP.</p><button>Submit order</button></form>{% endblock %}
+{% extends 'base.html' %}{% block body %}
+<h2>Place an MLBB order</h2>
+{% if catalogue_error %}<p class="muted">{{catalogue_error}}</p>{% endif %}
+<form method="post">
+<label>Player ID</label><input name="player_id" maxlength="40" required>
+<label>Server ID</label><input name="server_id" maxlength="30" required>
+<label>MLBB package</label><select name="package" required><option value="">Select package</option>
+{% for item in catalogues %}<option value="{{item.name}}">{{item.name}}{% if item.name not in ['Weekly','Weekly Elite Pack','Monthly Elite Pack','Twilight'] %} Diamonds{% endif %}</option>{% endfor %}
+</select>
+<label>Your price (PHP)</label><input name="amount" placeholder="e.g. 99" maxlength="30" required>
+<h3>DITO SIM payment</h3>
+{% if dito %}<p class="muted">DITO SIM number for payment: {{dito}}</p>{% else %}<p class="muted">DITO SIM payment number will appear here once configured by the seller.</p>{% endif %}
+<p class="muted"><strong>REGULAR DITO LOAD ONLY — NO PROMO REGISTRATION.</strong> Confirm the transfer in your DITO app. This is regular prepaid load credit, not cash.</p>
+<label>DITO Share Load transaction/reference number</label><input name="payment_ref" maxlength="100" placeholder="Enter transaction/reference number" required>
+<p class="muted">Order stays Pending until the seller manually verifies payment. Never enter your DITO password or OTP.</p>
+<button {% if not catalogues %}disabled{% endif %}>Submit order</button>
+</form>{% endblock %}
