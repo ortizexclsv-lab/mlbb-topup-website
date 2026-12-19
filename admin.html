@@ -1,5 +1,6 @@
 {% extends 'base.html' %}{% block body %}
 <h2>Admin dashboard</h2><p><a href="/admin/logout">Log out</a></p>
+<form method="post" action="/admin/test-connections"><button type="submit">Test database + G2Bulk connection (read-only)</button></form>
 {% for o in orders %}<div class="order">
 <b>{{o.code}}</b> · {{o.created_at}}<br>Player {{o.player_id}} ({{o.server_id}})<br>{{o.package}} · PHP {{o.amount}}<br>
 DITO reference: {{o.payment_ref or 'Not provided'}}<br>Customer status: {{o.status}}<br>
