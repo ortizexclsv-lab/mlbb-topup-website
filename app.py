@@ -4,9 +4,13 @@ from functools import wraps
 
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy.exc import IntegrityError
 
 app = Flask(__name__, template_folder='.')
-app.secret_key = os.environ.get("SECRET_KEY", "dev-only-change-this")
+app.secret_key = os.environ.get("SECRET_KEY")
+if not app.secret_key:
+    raise RuntimeError("SECRET_KEY must be configured; refusing to start with an insecure default.")
+app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax")
 db_url = os.environ.get("DATABASE_URL", "sqlite:///orders.db")
 if db_url.startswith("postgres://"):
     db_url = db_url.replace("postgres://", "postgresql://", 1)
@@ -30,6 +34,15 @@ class Order(db.Model):
     payment_ref = db.Column(db.String(100), default="")
     status = db.Column(db.String(30), default="Pending", nullable=False)
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+    __table_args__ = (
+        db.Index(
+            "uq_orders_payment_ref_nonempty",
+            "payment_ref",
+            unique=True,
+            sqlite_where=db.text("payment_ref <> ''"),
+            postgresql_where=db.text("payment_ref <> ''"),
+        ),
+    )
 
 def csrf_token():
     token = session.get("_csrf_token")
@@ -98,7 +111,13 @@ def home():
             status="Pending",
         )
         db.session.add(order)
-        db.session.commit()
+        try:
+            db.session.commit()
+        except IntegrityError:
+            # The database-level unique index also blocks simultaneous duplicate submissions.
+            db.session.rollback()
+            flash("Nagamit na ang transaction/reference number na ito. Kontakin ang seller kung may problema.")
+            return redirect(url_for("home"))
         return render_template("created.html", order=order)
     return render_template("home.html", dito=dito, products=PRODUCTS)
 
