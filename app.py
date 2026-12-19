@@ -143,6 +143,27 @@ def update_status(order_id):
     return redirect(url_for("admin"))
 
 
+@app.route("/admin/test-connections", methods=["POST"])
+@admin_required
+def test_connections():
+    """Read-only checks for the app database and G2Bulk account authentication."""
+    db_ok = False
+    g2bulk_ok = False
+    try:
+        db.session.execute(text("SELECT 1")).scalar()
+        db_ok = True
+    except Exception:
+        db.session.rollback()
+    try:
+        result = supplier_request("/v1/getMe")
+        g2bulk_ok = bool(result.get("success"))
+    except Exception:
+        g2bulk_ok = False
+    flash("Database connection: " + ("PASS" if db_ok else "FAILED") +
+          " · G2Bulk API authentication: " + ("PASS" if g2bulk_ok else "FAILED") +
+          ". Read-only test only; no purchase or wallet deduction.")
+    return redirect(url_for("admin"))
+
 @app.route("/admin/dry-run-g2bulk/<int:order_id>", methods=["POST"])
 @admin_required
 def dry_run_g2bulk(order_id):
