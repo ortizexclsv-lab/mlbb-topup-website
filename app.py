@@ -39,14 +39,22 @@ def home():
         server = request.form.get("server_id", "").strip()
         package = request.form.get("package", "").strip()
         amount = request.form.get("amount", "").strip()
+        payment_ref = request.form.get("payment_ref", "").strip()
         if not all([player, server, package, amount]):
             flash("Punan ang lahat ng kailangang field.")
             return redirect(url_for("home"))
         code = "ML" + ''.join(secrets.choice(string.ascii_uppercase + string.digits) for _ in range(8))
-        order = Order(code=code, player_id=player, server_id=server, package=package, amount=amount)
-        db.session.add(order); db.session.commit()
+        order = Order(code=code, player_id=player, server_id=server, package=package,
+                      amount=amount, payment_ref=payment_ref)
+        db.session.add(order)
+        db.session.commit()
         return render_template("created.html", order=order)
-    return render_template("home.html", dito=os.environ.get("SELLER_DITO", ""))
+    return render_template(
+        "home.html",
+        dito=os.environ.get("SELLER_DITO", ""),
+        gcash_name=os.environ.get("GCASH_NAME", ""),
+        gcash_number=os.environ.get("GCASH_NUMBER", "")
+    )
 
 @app.route("/check", methods=["GET", "POST"])
 def check_order():
