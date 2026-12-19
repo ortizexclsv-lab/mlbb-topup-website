@@ -4,7 +4,7 @@ from functools import wraps
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 from flask_sqlalchemy import SQLAlchemy
 
-app = Flask(__name__)
+app = Flask(__name__, template_folder='.')
 app.secret_key = os.environ.get("SECRET_KEY", "dev-only-change-this")
 db_url = os.environ.get("DATABASE_URL", "sqlite:///orders.db")
 if db_url.startswith("postgres://"):
