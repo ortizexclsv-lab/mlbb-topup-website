@@ -1,1 +1,13 @@
-{% extends 'base.html' %}{% block body %}<h2>Admin dashboard</h2><p><a href="/admin/logout">Log out</a></p>{% for o in orders %}<div class="order"><b>{{o.code}}</b> · {{o.created_at}}<br>Player {{o.player_id}} ({{o.server_id}})<br>{{o.package}} · PHP {{o.amount}}<br>DITO load reference: {{o.payment_ref or 'Not provided'}}<br>Current: {{o.status}}<form method="post" action="/admin/status/{{o.id}}"><select name="status">{% for s in ['Pending','Processing','Completed','Rejected'] %}<option {% if o.status==s %}selected{% endif %}>{{s}}</option>{% endfor %}</select><button>Update status</button></form></div>{% else %}<p>No orders yet.</p>{% endfor %}{% endblock %}
+{% extends 'base.html' %}{% block body %}
+<h2>Admin dashboard</h2><p><a href="/admin/logout">Log out</a></p>
+{% for o in orders %}<div class="order">
+<b>{{o.code}}</b> · {{o.created_at}}<br>Player {{o.player_id}} ({{o.server_id}})<br>{{o.package}} · PHP {{o.amount}}<br>
+DITO reference: {{o.payment_ref or 'Not provided'}}<br>Customer status: {{o.status}}<br>
+G2Bulk: {{o.g2bulk_status or 'Not sent'}}{% if o.g2bulk_order_id %} · ID {{o.g2bulk_order_id}}{% endif %}
+{% if o.g2bulk_price_usd %}<br>Supplier cost: USD {{o.g2bulk_price_usd}}{% endif %}
+{% if o.g2bulk_error %}<br>Supplier note: {{o.g2bulk_error}}{% endif %}
+<form method="post" action="/admin/status/{{o.id}}"><select name="status">{% for s in ['Pending','Processing','Completed','Rejected'] %}<option {% if o.status==s %}selected{% endif %}>{{s}}</option>{% endfor %}</select><button>Update customer status</button></form>
+{% if o.status == 'Processing' and o.payment_ref and not o.g2bulk_order_id and o.g2bulk_status != 'Submission unknown' %}
+<form method="post" action="/admin/send-g2bulk/{{o.id}}" onsubmit="return confirm('Verified DITO payment? This sends an order and uses supplier wallet balance.');"><button>Send verified order to G2Bulk</button></form>{% endif %}
+{% if o.g2bulk_order_id and o.g2bulk_status not in ['COMPLETED','FAILED'] %}<form method="post" action="/admin/sync-g2bulk/{{o.id}}"><button>Refresh G2Bulk status</button></form>{% endif %}
+</div>{% else %}<p>No orders yet.</p>{% endfor %}{% endblock %}
