@@ -7,6 +7,7 @@ G2Bulk: {{o.g2bulk_status or 'Not sent'}}{% if o.g2bulk_order_id %} · ID {{o.g2
 {% if o.g2bulk_price_usd %}<br>Supplier cost: USD {{o.g2bulk_price_usd}}{% endif %}
 {% if o.g2bulk_error %}<br>Supplier note: {{o.g2bulk_error}}{% endif %}
 <form method="post" action="/admin/status/{{o.id}}"><select name="status">{% for s in ['Pending','Processing','Completed','Rejected'] %}<option {% if o.status==s %}selected{% endif %}>{{s}}</option>{% endfor %}</select><button>Update customer status</button></form>
+<form method="post" action="/admin/dry-run-g2bulk/{{o.id}}"><button type="submit">Run safe G2Bulk dry test (no purchase)</button></form>
 {% if o.status == 'Processing' and o.payment_ref and not o.g2bulk_order_id and o.g2bulk_status != 'Submission unknown' %}
 <form method="post" action="/admin/send-g2bulk/{{o.id}}" onsubmit="return confirm('Verified DITO payment? This sends an order and uses supplier wallet balance.');"><button>Send verified order to G2Bulk</button></form>{% endif %}
 {% if o.g2bulk_order_id and o.g2bulk_status not in ['COMPLETED','FAILED'] %}<form method="post" action="/admin/sync-g2bulk/{{o.id}}"><button>Refresh G2Bulk status</button></form>{% endif %}
