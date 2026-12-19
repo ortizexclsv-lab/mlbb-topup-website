@@ -7,6 +7,7 @@ os.environ["SECRET_KEY"] = "test-only-secret"
 os.environ["ADMIN_PASSWORD"] = "test-admin-password"
 os.environ["SELLER_DITO"] = "09900000000"
 os.environ["DATABASE_URL"] = "sqlite://"
+os.environ["SESSION_COOKIE_SECURE"] = "false"
 
 import app as app_module
 
@@ -49,6 +50,22 @@ class OrderFlowTests(unittest.TestCase):
         self.submit_order(ref="SAME-REF")
         self.submit_order(ref="SAME-REF")
         with self.app.app_context():
+            self.assertEqual(app_module.Order.query.count(), 1)
+
+    def test_database_unique_index_rejects_duplicate_reference(self):
+        from sqlalchemy.exc import IntegrityError
+        self.submit_order(ref="DB-UNIQUE-REF")
+        with self.app.app_context():
+            original = app_module.Order.query.one()
+            duplicate = app_module.Order(
+                code="MLDUPLICATE", player_id="123456789", server_id="1234",
+                package="Weekly Diamond Pass", amount="100",
+                payment_ref=original.payment_ref, status="Pending"
+            )
+            app_module.db.session.add(duplicate)
+            with self.assertRaises(IntegrityError):
+                app_module.db.session.commit()
+            app_module.db.session.rollback()
             self.assertEqual(app_module.Order.query.count(), 1)
 
     def test_missing_csrf_is_rejected(self):
