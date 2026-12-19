@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block body %}<h2>Order created</h2><p>Your order code:</p><h1>{{order.code}}</h1><p>Save this code and use Check order to see its status.</p><div class="order">Player {{order.player_id}} ({{order.server_id}})<br>{{order.package}} · PHP {{order.amount}}<br>Status: {{order.status}}</div>{% endblock %}
