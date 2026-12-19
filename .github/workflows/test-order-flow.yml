@@ -1,0 +1,30 @@
+name: Test secure DITO order flow
+
+on:
+  push:
+    branches:
+      - secure-dito-order-flow
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  order-flow-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run order-flow regression tests
+        env:
+          SECRET_KEY: ci-test-secret
+          ADMIN_PASSWORD: ci-test-admin-password
+          SELLER_DITO: "09900000000"
+          DATABASE_URL: "sqlite://"
+          SESSION_COOKIE_SECURE: "false"
+        run: python -m unittest discover -s tests -v
