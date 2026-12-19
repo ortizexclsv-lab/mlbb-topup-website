@@ -49,12 +49,7 @@ def home():
         db.session.add(order)
         db.session.commit()
         return render_template("created.html", order=order)
-    return render_template(
-        "home.html",
-        dito=os.environ.get("SELLER_DITO", ""),
-        gcash_name=os.environ.get("GCASH_NAME", ""),
-        gcash_number=os.environ.get("GCASH_NUMBER", "")
-    )
+    return render_template("home.html", dito=os.environ.get("SELLER_DITO", ""))
 
 @app.route("/check", methods=["GET", "POST"])
 def check_order():
